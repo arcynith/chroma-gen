@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Color Theme Generator</title>
+    <meta
+      name="description"
+      content="Generator palet warna harmonis (Analogous, Monochromatic, Triadic) untuk UI/UX."
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="https://unpkg.com/lucide@latest" />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #111111;
+        --card: #1a1a1a;
+        --text: #ffffff;
+        --dim: #888888;
+        --line: #333333;
+        --font: "Space Grotesk", sans-serif;
+      }
+      body {
+        font-family: var(--font);
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      header {
+        width: 100%;
+        max-width: 1200px;
+        padding: 40px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .logo {
+        font-size: 24px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        letter-spacing: -1px;
+      }
+      .logo-icn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: conic-gradient(
+          from 180deg at 50% 50%,
+          #2a8af6 0deg,
+          #a853ba 180deg,
+          #e92a67 360deg
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+      }
+
+      main {
+        flex: 1;
+        width: 100%;
+        max-width: 1200px;
+        padding: 0 24px 60px;
+        display: flex;
+        flex-direction: column;
+        gap: 40px;
+      }
+
+      /* Controls */
+      .ctrl-bar {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 24px;
+        display: flex;
+        gap: 32px;
+        align-items: center;
+        flex-wrap: wrap;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+
+      .color-picker-wrap {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .c-pick {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        background: transparent;
+        outline: none;
+      }
+      .c-pick::-webkit-color-swatch-wrapper {
+        padding: 0;
+      }
+      .c-pick::-webkit-color-swatch {
+        border: 2px solid var(--line);
+        border-radius: 12px;
+      }
+
+      .fg {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .fg label {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--dim);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      .fi-str {
+        background: transparent;
+        border: 1px solid var(--line);
+        color: white;
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 600;
+        width: 130px;
+        outline: none;
+        text-transform: uppercase;
+      }
+
+      .t-sel {
+        display: flex;
+        background: #000;
+        padding: 6px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+      }
+      .t-btn {
+        background: transparent;
+        border: none;
+        color: var(--dim);
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-family: var(--font);
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .t-btn.active {
+        background: var(--line);
+        color: white;
+      }
+
+      .btn-rand {
+        background: white;
+        color: black;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-family: var(--font);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s;
+        margin-left: auto;
+      }
+      .btn-rand:hover {
+        background: #e5e5e5;
+        transform: translateY(-2px);
+      }
+
+      /* Palette Display */
+      .palette {
+        display: flex;
+        height: 300px;
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      }
+      .p-color {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 24px;
+        transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        cursor: pointer;
+      }
+      .p-color:hover {
+        flex: 1.2;
+      }
+
+      .c-meta {
+        background: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(10px);
+        padding: 16px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        opacity: 0;
+        transform: translateY(10px);
+        transition: 0.3s;
+        color: white;
+      }
+      .p-color:hover .c-meta {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .c-hex {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 4px;
+        letter-spacing: 1px;
+      }
+      .c-rgb {
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.7);
+        font-family: monospace;
+      }
+
+      .copy-hint {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.9);
+        background: white;
+        color: black;
+        padding: 12px 24px;
+        border-radius: 100px;
+        font-weight: 700;
+        font-size: 14px;
+        opacity: 0;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .p-color:active .copy-hint {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      /* Usage Preview */
+      .preview-sec {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        padding: 40px;
+        display: flex;
+        gap: 40px;
+        align-items: center;
+      }
+      .preview-text {
+        flex: 1;
+      }
+      .preview-text h2 {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+      .preview-text p {
+        font-size: 16px;
+        color: var(--dim);
+        line-height: 1.6;
+        margin-bottom: 24px;
+      }
+
+      .preview-ui {
+        width: 300px;
+        background: #fff;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+      .ui-bar {
+        height: 12px;
+        border-radius: 6px;
+        background: #eee;
+        margin-bottom: 16px;
+        width: 60%;
+      }
+      .ui-box {
+        height: 100px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+      }
+      .ui-btn {
+        height: 40px;
+        border-radius: 8px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        bottom: 32px;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: white;
+        color: black;
+        padding: 12px 24px;
+        border-radius: 100px;
+        font-size: 14px;
+        font-weight: 700;
+        opacity: 0;
+        transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+      }
+
+      @media (max-width: 900px) {
+        .ctrl-bar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .btn-rand {
+          margin-left: 0;
+          justify-content: center;
+        }
+        .palette {
+          flex-direction: column;
+          height: 600px;
+        }
+        .preview-sec {
+          flex-direction: column;
+        }
+        .preview-ui {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <div class="logo-icn">
+          <i data-lucide="palette" style="width: 20px"></i>
+        </div>
+        ChromaGen
+      </div>
+    </header>
+
+    <main>
+      <div class="ctrl-bar">
+        <div class="color-picker-wrap">
+          <input
+            type="color"
+            id="baseC"
+            class="c-pick"
+            value="#2a8af6"
+            oninput="updBase(this.value)"
+          />
+          <div class="fg">
+            <label>Base Hex</label>
+            <input
+              type="text"
+              id="baseHex"
+              class="fi-str"
+              value="#2A8AF6"
+              onchange="updBase(this.value)"
+              maxlength="7"
+            />
+          </div>
+        </div>
+
+        <div class="fg">
+          <label>Harmony Rule</label>
+          <div class="t-sel">
+            <button class="t-btn active" onclick="setMode('analogous', this)">
+              Analogous
+            </button>
+            <button class="t-btn" onclick="setMode('monochromatic', this)">
+              Monochrome
+            </button>
+            <button class="t-btn" onclick="setMode('triadic', this)">
+              Triadic
+            </button>
+            <button class="t-btn" onclick="setMode('complementary', this)">
+              Complementary
+            </button>
+          </div>
+        </div>
+
+        <button class="btn-rand" onclick="randColor()">
+          <i data-lucide="shuffle" style="width: 18px"></i> Generate
+        </button>
+      </div>
+
+      <div class="palette" id="palette">
+        <!-- Rendered via JS -->
+      </div>
+
+      <div class="preview-sec">
+        <div class="preview-text">
+          <h2>Preview in Context</h2>
+          <p>
+            Lihat bagaimana palet warna ini bekerja sama dalam lingkungan User
+            Interface sederhana. Harmoni warna yang baik mendistribusikan
+            kontras visual secara seimbang untuk memberikan hierarki informasi
+            yang optimal tanpa mengorbankan estetika.
+          </p>
+        </div>
+        <div class="preview-ui" id="pUI">
+          <div class="ui-bar" id="uBar"></div>
+          <div class="ui-box" id="uBox"></div>
+          <div class="ui-btn" id="uBtn">Action Button</div>
+        </div>
+      </div>
+    </main>
+
+    <div class="toast" id="toast">
+      <i data-lucide="check-circle-2" style="width: 18px"></i> Warna Disalin!
+    </div>
+
+    <script>
+      let curHex = "#2a8af6";
+      let curMode = "analogous";
+
+      // Color Math Utils (simplified HSL conversions)
+      function hexToHSL(H) {
+        let r = 0,
+          g = 0,
+          b = 0;
+        if (H.length == 4) {
+          r = parseInt(H[1] + H[1], 16);
+          g = parseInt(H[2] + H[2], 16);
+          b = parseInt(H[3] + H[3], 16);
+        } else if (H.length == 7) {
+          r = parseInt(H.slice(1, 3), 16);
+          g = parseInt(H.slice(3, 5), 16);
+          b = parseInt(H.slice(5, 7), 16);
+        }
+        ((r /= 255), (g /= 255), (b /= 255));
+        let cmin = Math.min(r, g, b),
+          cmax = Math.max(r, g, b),
+          delta = cmax - cmin,
+          h = 0,
+          s = 0,
+          l = 0;
+        if (delta == 0) h = 0;
+        else if (cmax == r) h = ((g - b) / delta) % 6;
+        else if (cmax == g) h = (b - r) / delta + 2;
+        else h = (r - g) / delta + 4;
+        h = Math.round(h * 60);
+        if (h < 0) h += 360;
+        l = (cmax + cmin) / 2;
+        s = delta == 0 ? 0 : delta / (1 - Math.abs(2 * l - 1));
+        s = +(s * 100).toFixed(1);
+        l = +(l * 100).toFixed(1);
+        return { h, s, l };
+      }
+
+      function HSLToHex(h, s, l) {
+        s /= 100;
+        l /= 100;
+        let c = (1 - Math.abs(2 * l - 1)) * s,
+          x = c * (1 - Math.abs(((h / 60) % 2) - 1)),
+          m = l - c / 2,
+          r = 0,
+          g = 0,
+          b = 0;
+        if (0 <= h && h < 60) {
+          r = c;
+          g = x;
+          b = 0;
+        } else if (60 <= h && h < 120) {
+          r = x;
+          g = c;
+          b = 0;
+        } else if (120 <= h && h < 180) {
+          r = 0;
+          g = c;
+          b = x;
+        } else if (180 <= h && h < 240) {
+          r = 0;
+          g = x;
+          b = c;
+        } else if (240 <= h && h < 300) {
+          r = x;
+          g = 0;
+          b = c;
+        } else if (300 <= h && h < 360) {
+          r = c;
+          g = 0;
+          b = x;
+        }
+        r = Math.round((r + m) * 255)
+          .toString(16)
+          .padStart(2, "0");
+        g = Math.round((g + m) * 255)
+          .toString(16)
+          .padStart(2, "0");
+        b = Math.round((b + m) * 255)
+          .toString(16)
+          .padStart(2, "0");
+        return "#" + r + g + b;
+      }
+
+      function hexToRGBstr(H) {
+        let r = parseInt(H.slice(1, 3), 16),
+          g = parseInt(H.slice(3, 5), 16),
+          b = parseInt(H.slice(5, 7), 16);
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      // Generate Palette based on rule (returns array of 5 hexes)
+      function genPalette() {
+        const base = hexToHSL(curHex);
+        let res = [];
+
+        if (curMode === "analogous") {
+          res = [
+            HSLToHex((base.h - 60 + 360) % 360, base.s, base.l),
+            HSLToHex((base.h - 30 + 360) % 360, base.s, base.l),
+            curHex,
+            HSLToHex((base.h + 30) % 360, base.s, base.l),
+            HSLToHex((base.h + 60) % 360, base.s, base.l),
+          ];
+        } else if (curMode === "monochromatic") {
+          res = [
+            HSLToHex(base.h, base.s, Math.max(10, base.l - 40)),
+            HSLToHex(base.h, base.s, Math.max(20, base.l - 20)),
+            curHex,
+            HSLToHex(base.h, base.s, Math.min(80, base.l + 20)),
+            HSLToHex(base.h, base.s, Math.min(95, base.l + 40)),
+          ];
+        } else if (curMode === "triadic") {
+          res = [
+            HSLToHex(base.h, base.s, Math.max(20, base.l - 20)),
+            curHex,
+            HSLToHex(base.h, base.s, Math.min(80, base.l + 20)),
+            HSLToHex((base.h + 120) % 360, base.s, base.l),
+            HSLToHex((base.h + 240) % 360, base.s, base.l),
+          ];
+        } else if (curMode === "complementary") {
+          res = [
+            HSLToHex(base.h, base.s, Math.max(20, base.l - 20)),
+            curHex,
+            HSLToHex(base.h, base.s, Math.min(80, base.l + 20)),
+            HSLToHex((base.h + 180) % 360, base.s, base.l),
+            HSLToHex((base.h + 180) % 360, base.s, Math.max(20, base.l - 20)),
+          ];
+        }
+
+        renderP(res);
+        updateUIPreview(res);
+      }
+
+      function renderP(arr) {
+        const p = document.getElementById("palette");
+        p.innerHTML = "";
+        arr.forEach((hex) => {
+          const H = hex.toUpperCase();
+          p.innerHTML += `
+      <div class="p-color" style="background:${H}" onclick="copyC('${H}')">
+        <div class="copy-hint"><i data-lucide="copy" style="width:16px"></i> Click to Copy</div>
+        <div class="c-meta">
+          <div class="c-hex">${H}</div>
+          <div class="c-rgb">${hexToRGBstr(H)}</div>
+        </div>
+      </div>
+    `;
+        });
+        lucide.createIcons();
+      }
+
+      function updateUIPreview(arr) {
+        // Use colors logically:
+        // arr[0]: darkest/accent 1, arr[2]: base, arr[3]: lightest/accent 2, arr[4]: variant
+        document.getElementById("pUI").style.backgroundColor =
+          curMode === "monochromatic" ? "#f8f9fa" : arr[4] + "15";
+        document.getElementById("uBar").style.backgroundColor = arr[0];
+        document.getElementById("uBox").style.backgroundColor = arr[3];
+
+        const btn = document.getElementById("uBtn");
+        btn.style.backgroundColor = arr[2];
+
+        // Decide btn text color based on lightness of base
+        const l = hexToHSL(arr[2]).l;
+        btn.style.color = l > 60 ? "#000" : "#FFF";
+      }
+
+      function copyC(hex) {
+        navigator.clipboard.writeText(hex).then(() => {
+          const t = document.getElementById("toast");
+          t.innerHTML = `<i data-lucide="check-circle-2" style="width:18px"></i> ${hex} Copied!`;
+          t.classList.add("show");
+          lucide.createIcons();
+          setTimeout(() => {
+            t.classList.remove("show");
+          }, 2000);
+        });
+      }
+
+      function updBase(val) {
+        if (!val.startsWith("#")) val = "#" + val;
+        if (val.length !== 7) return;
+        curHex = val;
+        document.getElementById("baseC").value = val;
+        document.getElementById("baseHex").value = val.toUpperCase();
+        genPalette();
+      }
+
+      function setMode(m, el) {
+        curMode = m;
+        document
+          .querySelectorAll(".t-btn")
+          .forEach((b) => b.classList.remove("active"));
+        el.classList.add("active");
+        genPalette();
+      }
+
+      function randColor() {
+        const randHex =
+          "#" +
+          Math.floor(Math.random() * 16777215)
+            .toString(16)
+            .padStart(6, "0");
+        updBase(randHex);
+      }
+
+      window.onload = () => {
+        lucide.createIcons();
+        genPalette();
+      };
+    </script>
+  </body>
+</html>
